@@ -376,7 +376,7 @@ namespace Solnet.Metaplex.NFT.Library
                     MetadataProgramData.DecodeCreateMetadataAccountData(decodedInstruction, data, keys, keyIndices);
                     break;
                 case InstructionID.CreateMetadataAccountV3:
-                    MetadataProgramData.DecodeCreateMetadataAccountData(decodedInstruction, data, keys, keyIndices);
+                    MetadataProgramData.DecodeCreateMetadataAccountV3Data(decodedInstruction, data, keys, keyIndices);
                     break;
                 case InstructionID.UpdateMetadataAccount:
                     MetadataProgramData.DecodeUpdateMetadataAccountData(decodedInstruction, data, keys, keyIndices);
