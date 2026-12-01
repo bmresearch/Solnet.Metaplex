@@ -94,7 +94,7 @@ namespace Solnet.Metaplex.NFT
 
             ulong minBalanceForExemptionMint = (await RpcClient.GetMinimumBalanceForRentExemptionAsync(TokenProgram.MintAccountDataSize)).Result;
             TransactionInstruction NFTmetadata_instruction = MetadataProgram.CreateMetadataAccount(metadataAddress, mintAccount.PublicKey, Authority, PayerAddress, UpdateAuthority.PublicKey, metaData, tokenStandard, isMutable, UpdateAuthorityIsSigner, masterEditionAddress, maxSupply, collectionDetails);
-            TransactionInstruction mintPNFT = MetadataProgram.Mint(AssociatedTokenAccountProgram.DeriveAssociatedTokenAccount(ownerAccount, mintAccount), metadataAddress, masterEditionAddress, mintAccount, Authority, PayerAddress, delegateRecord, tokenRecord, ownerAccount, rulesetAddress, 1);
+            TransactionInstruction mintPNFT = MetadataProgram.Mint(AssociatedTokenAccountProgram.DeriveAssociatedTokenAccount(ownerAccount, mintAccount), metadataAddress, masterEditionAddress, mintAccount, Authority, PayerAddress, delegateRecord, tokenRecord, tokenRuleset: rulesetAddress, tokenOwner: ownerAccount, amount: 1);
             RequestResult<ResponseValue<LatestBlockHash>> blockHash = await RpcClient.GetLatestBlockHashAsync();
             if (metadataVersion == MetadataVersion.V4)
             {
@@ -176,7 +176,7 @@ namespace Solnet.Metaplex.NFT
             }
 
 
-            TransactionInstruction mintPNFT = MetadataProgram.Mint(AssociatedTokenAccountProgram.DeriveAssociatedTokenAccount(ownerAccount, mintAccount), metadataAddress, masterEditionAddress, mintAccount, Authority, PayerAddress, delegateRecord, tokenRecord, ownerAccount, rulesetAddress, mintAmount);
+            TransactionInstruction mintPNFT = MetadataProgram.Mint(AssociatedTokenAccountProgram.DeriveAssociatedTokenAccount(ownerAccount, mintAccount), metadataAddress, masterEditionAddress, mintAccount, Authority, PayerAddress, delegateRecord, tokenRecord, tokenRuleset: rulesetAddress, tokenOwner: ownerAccount, amount: mintAmount);
             RequestResult<ResponseValue<LatestBlockHash>> blockHash = await RpcClient.GetLatestBlockHashAsync();
 
             byte[] OmniMintInstruction = new TransactionBuilder().
