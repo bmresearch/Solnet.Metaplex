@@ -82,6 +82,13 @@ namespace Solnet.Metaplex.NFT.Library
             remaining = _remaining.ToString();
             total = _total.ToString();
         }
+
+        internal Uses(ReadOnlySpan<byte> encoded)
+        {
+            useMethod = encoded.GetU8(0);
+            remaining = encoded.GetU64(1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            total = encoded.GetU64(9).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         /// <summary>
         ///  Encode Usage data ( serialize ).
         /// </summary>
@@ -356,6 +363,7 @@ namespace Solnet.Metaplex.NFT.Library
         internal static readonly Dictionary<InstructionID, string> Names = new()
         {
             { InstructionID.CreateMetadataAccount, "Create MetadataAccount" },
+            { InstructionID.CreateMetadataAccountV3, "Create MetadataAccount V3" },
             { InstructionID.UpdateMetadataAccount, "Update MetadataAccount" },
             { InstructionID.DeprecatedCreateMasterEdition, "Create MasterEdition (deprecated) " },
             { InstructionID.DeprecatedMintNewEditionFromMasterEditionViaPrintingToken, "Mint new Edition from MasterEdition via PrintingToken (deprecated)" },

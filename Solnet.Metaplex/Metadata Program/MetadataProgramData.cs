@@ -311,46 +311,79 @@ namespace Solnet.Metaplex.NFT.Library
 
         internal static void DecodeCreateMetadataAccountData(DecodedInstruction decodedInstruction, ReadOnlySpan<byte> data, IList<PublicKey> keys, byte[] keyIndices)
         {
+            DecodeCreateMetadataFields(decodedInstruction, data, keys, keyIndices, false);
+            decodedInstruction.Values.Add("isMutable", data.GetU8(data.Length - 1));
+        }
 
+        internal static void DecodeCreateMetadataAccountV3Data(DecodedInstruction decodedInstruction, ReadOnlySpan<byte> data, IList<PublicKey> keys, byte[] keyIndices)
+        {
+            var offset = DecodeCreateMetadataFields(decodedInstruction, data, keys, keyIndices, true);
+            if (data.GetU8(offset++) == 0)
+            {
+                decodedInstruction.Values.Add("collection", null);
+            }
+            else
+            {
+                decodedInstruction.Values.Add("collection", new Collection(data.GetSpan(offset, Collection.length)));
+                offset += Collection.length;
+            }
 
+            if (data.GetU8(offset++) == 0)
+            {
+                decodedInstruction.Values.Add("uses", null);
+            }
+            else
+            {
+                decodedInstruction.Values.Add("uses", new Uses(data.GetSpan(offset, Uses.length)));
+                offset += Uses.length;
+            }
+
+            // V3 appends optional collection details after the mutable flag.
+            decodedInstruction.Values.Add("isMutable", data.GetU8(offset));
+        }
+
+        private static int DecodeCreateMetadataFields(DecodedInstruction decodedInstruction, ReadOnlySpan<byte> data, IList<PublicKey> keys, byte[] keyIndices, bool optionalRent)
+        {
             decodedInstruction.Values.Add("metadataKey", keys[keyIndices[0]]);
             decodedInstruction.Values.Add("mintKey", keys[keyIndices[1]]);
             decodedInstruction.Values.Add("authorityKey", keys[keyIndices[2]]);
             decodedInstruction.Values.Add("payerKey", keys[keyIndices[3]]);
             decodedInstruction.Values.Add("updateAuthorityKey", keys[keyIndices[4]]);
             decodedInstruction.Values.Add("SysProgramId", keys[keyIndices[5]]);
-            decodedInstruction.Values.Add("SysVarRentKey", keys[keyIndices[6]]);
+            if (!optionalRent || keyIndices.Length > 6)
+            {
+                decodedInstruction.Values.Add("SysVarRentKey", keys[keyIndices[6]]);
+            }
 
 
-            int nameLength = data.GetBorshString(1, out string name);
-            int symbolLength = data.GetBorshString(1 + nameLength, out string symbol);
-            int uriLength = data.GetBorshString(1 + nameLength + symbolLength, out string uri);
+            var nameLength = data.GetBorshString(1, out var name);
+            var symbolLength = data.GetBorshString(1 + nameLength, out var symbol);
+            var uriLength = data.GetBorshString(1 + nameLength + symbolLength, out var uri);
 
-            int sellerFeeBasisPoints = data.GetU16(1 + nameLength + symbolLength + uriLength);
+            var sellerFeeBasisPoints = data.GetU16(1 + nameLength + symbolLength + uriLength);
 
             decodedInstruction.Values.Add("name", name);
             decodedInstruction.Values.Add("symbol", symbol);
             decodedInstruction.Values.Add("uri", uri);
             decodedInstruction.Values.Add("sellerFeeBasisPoints", sellerFeeBasisPoints);
 
-            int offset = 1 + nameLength + symbolLength + uriLength + 2;
+            var offset = 1 + nameLength + symbolLength + uriLength + 2;
 
-            if (data.GetS8(offset) == 0)
+            if (data.GetS8(offset++) == 0)
             {
                 decodedInstruction.Values.Add("creators", null);
             }
             else
             {
-                offset++;
-                int numOfCreators = data.GetS32(offset);
+                var numOfCreators = data.GetS32(offset);
                 offset += 4;
-                var creators = DecodeCreators(data.GetSpan(offset, numOfCreators * Creator.length));
+                var creatorsLength = numOfCreators * Creator.length;
+                var creators = DecodeCreators(data.GetSpan(offset, creatorsLength));
                 decodedInstruction.Values.Add("creators", creators);
-
+                offset += creatorsLength;
             }
 
-            decodedInstruction.Values.Add("isMutable", data.GetU8(data.Length - 1));
-
+            return offset;
         }
 
         internal static IList<Creator> DecodeCreators(ReadOnlySpan<byte> creatorsVector)
